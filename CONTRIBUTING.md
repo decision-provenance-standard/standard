@@ -19,6 +19,7 @@ Thank you for helping improve the Standard. This page explains how to take part,
   ```
 
 - Sign off as yourself, with the name or email of the commit's author. An automated check verifies every commit in a pull request.
+- The one exception is Dependabot, which opens pull requests here that move a pinned dependency to a new version and hash. A bot cannot certify the DCO, so its own commits need no sign-off; the check knows them by their author and by GitHub's record that Dependabot opened the pull request.
 - If you forgot:
   - `git commit --amend -s` fixes the last commit
   - `git rebase --signoff <base>` fixes several

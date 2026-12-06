@@ -16,6 +16,12 @@ Which commits are checked (from the GitHub event):
   push / manual run elsewhere   every commit on the branch that is not on origin/main
   local use                     python tools/check_dco.py <rev-range>, e.g. origin/main..HEAD
 
+Dependabot: a commit whose author is Dependabot's address needs no sign-off (a bot cannot
+certify the DCO; it only moves a pinned version and its hashes). In a pull request this holds
+only when GitHub says Dependabot opened it from a branch of this repository, which no outside
+contributor can push to; any other commit in that pull request is checked as usual. On main,
+such a commit can only have arrived through a pull request that passed this check.
+
 Exit code 0 = every checked commit is signed off, 1 = at least one is not.
 """
 import json
@@ -25,6 +31,7 @@ import subprocess
 import sys
 
 ZERO = "0" * 40
+DEPENDABOT_EMAIL = "49699333+dependabot[bot]@users.noreply.github.com"
 SIGNOFF = re.compile(r"^Signed-off-by:[ \t]*(?P<name>[^<\n]+?)[ \t]*<(?P<email>[^>\n]+)>[ \t]*$", re.MULTILINE)
 
 
@@ -56,6 +63,23 @@ def rev_range_from_event():
     return "origin/main..HEAD" if has_ref("origin/main") else "HEAD"
 
 
+def bot_commits_allowed():
+    """True for a local run, a push, or a pull request that Dependabot opened from a branch of this
+    repository; False for any other event, so a new trigger never widens the exemption by accident."""
+    event = os.environ.get("GITHUB_EVENT_NAME")
+    path = os.environ.get("GITHUB_EVENT_PATH")
+    if not event:
+        return True
+    if event == "push":
+        return True
+    if event != "pull_request" or not path:
+        return False
+    with open(path, encoding="utf-8") as fh:
+        pr = json.load(fh)["pull_request"]
+    same_repo = (pr["head"].get("repo") or {}).get("full_name") == pr["base"]["repo"]["full_name"]
+    return pr["user"]["login"] == "dependabot[bot]" and same_repo
+
+
 def belongs_to_author(signoffs, author_name, author_email, committer_email):
     for name, email in signoffs:
         if email in (author_email, committer_email) or name == author_name:
@@ -71,10 +95,14 @@ def main(argv):
         print(f"FAIL: cannot list commits for {rng!r}: {exc}")
         return 1
     print(f"checking {len(shas)} commit(s) in {rng}")
+    bots_ok = bot_commits_allowed()
     bad = []
     for sha in shas:
         fields = git("show", "-s", "--format=%an%x00%ae%x00%ce%x00%s", sha).rstrip("\n").split("\x00")
         author_name, author_email, committer_email, subject = fields[0], fields[1], fields[2], fields[3]
+        if bots_ok and author_email.strip().lower() == DEPENDABOT_EMAIL:
+            print(f"  bot      {sha[:10]} {subject[:70]}  (Dependabot: no sign-off needed)")
+            continue
         body = git("show", "-s", "--format=%B", sha)
         signoffs = [(m.group("name").strip().lower(), m.group("email").strip().lower()) for m in SIGNOFF.finditer(body)]
         if signoffs and belongs_to_author(signoffs, author_name.strip().lower(), author_email.strip().lower(),
