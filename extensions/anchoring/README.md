@@ -223,15 +223,15 @@ Not in this version, and future work:
 
 ## Dependencies
 
-The reference check and the vector generator use three packages besides `jsonschema`, pinned in `tests/requirements.txt` with their own dependencies:
+The reference check and the vector generator use three packages besides `jsonschema`, pinned in `tests/requirements.txt` with their own dependencies (the versions are named there only, so a version update changes one file):
 
-- `cryptography` 50.0.2, for Ed25519, ECDSA, RSA and X.509 certificates.
-- `asn1crypto` 1.5.1, for the RFC 3161 tokens. It is a small, pure-Python ASN.1 library with no dependencies, widely used and tested. Its `cms` and `tsp` modules define the CMS SignedData and the TSTInfo a token is made of. It keeps the bytes it parsed, so the signed attributes and the TSTInfo are checked exactly as they appear in the token.
-- `cbor2` 6.1.5, with which the generator writes the SCITT vectors' CBOR and the tests cross-check the reference check's own strict reader; the reference check does not read with it.
+- `cryptography`, for Ed25519, ECDSA, RSA and X.509 certificates.
+- `asn1crypto`, for the RFC 3161 tokens. It is a small, pure-Python ASN.1 library with no dependencies, widely used and tested. Its `cms` and `tsp` modules define the CMS SignedData and the TSTInfo a token is made of. It keeps the bytes it parsed, so the signed attributes and the TSTInfo are checked exactly as they appear in the token.
+- `cbor2`, with which the generator writes the SCITT vectors' CBOR and the tests cross-check the reference check's own strict reader; the reference check does not read with it.
 
 The scripts use these libraries for every cryptographic step and implement no primitive themselves, because reference code gets copied. The runners of the other extensions do not use these packages, and `tools/requirements.txt` is unchanged.
 
-For a SCITT transparency service as a source: RFC 9943 (the SCITT architecture), RFC 9942 (COSE receipts), RFC 9052 (COSE), RFC 9597 (CWT claims in COSE headers), RFC 8392 (CWT), RFC 9864 (Ed25519 in COSE, algorithm -19) and RFC 9162 (the SHA-256 Merkle tree and its proofs). Witness-only use needs none of them. The vector generator writes CBOR with `cbor2` 6.1.5, pinned, and the tests cross-check the reference check's own strict reader against it; the reference check reads with its own reader.
+For a SCITT transparency service as a source: RFC 9943 (the SCITT architecture), RFC 9942 (COSE receipts), RFC 9052 (COSE), RFC 9597 (CWT claims in COSE headers), RFC 8392 (CWT), RFC 9864 (Ed25519 in COSE, algorithm -19) and RFC 9162 (the SHA-256 Merkle tree and its proofs). Witness-only use needs none of them. The vector generator writes CBOR with `cbor2`, pinned in `tests/requirements.txt`, and the tests cross-check the reference check's own strict reader against it; the reference check reads with its own reader.
 
 ## Files and tests
 
