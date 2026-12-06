@@ -64,11 +64,16 @@ def rev_range_from_event():
 
 
 def bot_commits_allowed():
-    """False only in a pull request that Dependabot did not open from a branch of this repository."""
+    """True for a local run, a push, or a pull request that Dependabot opened from a branch of this
+    repository; False for any other event, so a new trigger never widens the exemption by accident."""
     event = os.environ.get("GITHUB_EVENT_NAME")
     path = os.environ.get("GITHUB_EVENT_PATH")
-    if event != "pull_request" or not path:
+    if not event:
         return True
+    if event == "push":
+        return True
+    if event != "pull_request" or not path:
+        return False
     with open(path, encoding="utf-8") as fh:
         pr = json.load(fh)["pull_request"]
     same_repo = (pr["head"].get("repo") or {}).get("full_name") == pr["base"]["repo"]["full_name"]

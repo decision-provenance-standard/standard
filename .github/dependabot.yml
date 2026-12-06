@@ -16,7 +16,10 @@ updates:
     # The four extensions pin the same packages, so one grouped pull request moves them together.
     directories:
       - "/tools"
-      - "/extensions/*/tests"
+      - "/extensions/action-binding/tests"
+      - "/extensions/anchoring/tests"
+      - "/extensions/portable-verification/tests"
+      - "/extensions/signatures/tests"
     schedule:
       interval: "monthly"
     groups:
