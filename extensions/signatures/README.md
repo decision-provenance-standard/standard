@@ -162,10 +162,10 @@ Not in this version, and future work:
 
 ## Dependencies
 
-The reference check and the vector generator use the two packages the anchoring extension uses, at the same pins, in `tests/requirements.txt` with their own dependencies:
+The reference check and the vector generator use the two packages the anchoring extension uses, at the same pins, in `tests/requirements.txt` with their own dependencies (the versions are named there only):
 
-- `cryptography` 50.0.2, for Ed25519, ECDSA P-256 (the passkeys and a time-stamping authority), RSA (the second time-stamping authority's tokens) and X.509 certificates.
-- `asn1crypto` 1.5.1, for the RFC 3161 tokens over signature values.
+- `cryptography`, for Ed25519, ECDSA P-256 (the passkeys and a time-stamping authority), RSA (the second time-stamping authority's tokens) and X.509 certificates.
+- `asn1crypto`, for the RFC 3161 tokens over signature values.
 
 The scripts use these libraries for every cryptographic step and implement no primitive themselves, because reference code gets copied. They import nothing from the other extensions' runners: the small pieces of anchoring this check needs (the shared rule, the key states, the policy's refusal, the token check) are written again from the anchoring 0.2.0 text, with the same results and the same wording; the check reads anchoring's trust-policy schema and its vectors from their own folder. The runners of the other extensions do not use these packages, and `tools/requirements.txt` is unchanged.
 
