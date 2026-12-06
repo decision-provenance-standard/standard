@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: Apache-2.0
+# Dependabot proposes, once a month, a newer version of each pinned dependency of the checks.
+# Every proposal is an ordinary pull request: the same required checks and the Steward's review.
+# Python packages are pinned by version and by hash; Dependabot moves both together.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: "pip"
+    # The four extensions pin the same packages, so one grouped pull request moves them together.
+    directories:
+      - "/tools"
+      - "/extensions/*/tests"
+    schedule:
+      interval: "monthly"
+    groups:
+      python:
+        patterns: ["*"]
